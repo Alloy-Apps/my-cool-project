@@ -40,7 +40,6 @@ export const load: PageServerLoad = async ({ params }) => {
   prevLogs: prevLogs ?? []
  };
 };
-
 export const actions: Actions = {
  save: async ({ params, request }) => {
   const id = Number(params.id);
@@ -55,8 +54,10 @@ export const actions: Actions = {
   const reviewer = String(form.get('reviewer') ?? 'internal');
   const priceFromRaw = String(form.get('price_from') ?? '');
   const priceToRaw = String(form.get('price_to') ?? '');
-  const weekdayOnlyRaw = String(form.get('weekday_only') ?? '');
-  const notes = String(form.get('notes') ?? '');
+  const notes = String(form.get('notes') ?? '').trim() || null;
+  
+  // FIXED: Now it just grabs the exact text you typed (e.g., "Monday to Friday")
+  const weekday_only = String(form.get('weekday_only') ?? '').trim() || null;
 
   const allowed = ['yes', 'likely', 'no', 'wrong_place'];
   if (!allowed.includes(decision)) {
@@ -65,11 +66,10 @@ export const actions: Actions = {
 
   const price_from = priceFromRaw ? Number(priceFromRaw) : null;
   const price_to = priceToRaw ? Number(priceToRaw) : null;
-  const weekday_only =
-   weekdayOnlyRaw === 'true' ? true : weekdayOnlyRaw === 'false' ? false : null;
 
   const nowIso = new Date().toISOString();
 
+  // 1. Update the restaurant
   const { error: updateError } = await supabaseAdmin
    .from('restaurants')
    .update({
@@ -77,7 +77,7 @@ export const actions: Actions = {
     price_from,
     price_to,
     weekday_only,
-    notes: notes || null,
+    notes,
     last_checked_at: nowIso
    })
    .eq('id', id);
@@ -86,6 +86,7 @@ export const actions: Actions = {
    return fail(500, { error: updateError.message });
   }
 
+  // 2. Save the log
   const { error: logError } = await supabaseAdmin
    .from('verification_logs')
    .insert({
@@ -95,13 +96,14 @@ export const actions: Actions = {
     price_from,
     price_to,
     weekday_only,
-    notes: notes || null
+    notes
    });
 
   if (logError) {
    return fail(500, { error: logError.message });
   }
 
+  // 3. Auto-skip to the next unknown restaurant!
   const { data: nextUnknown } = await supabaseAdmin
    .from('restaurants')
    .select('id')

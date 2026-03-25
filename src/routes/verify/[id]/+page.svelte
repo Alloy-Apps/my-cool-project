@@ -1,5 +1,5 @@
 <script lang="ts">
-import { resolve } from '$app/paths';
+ import { resolve } from '$app/paths';
  import type { ActionData, PageData } from './$types';
 
  let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -81,7 +81,7 @@ import { resolve } from '$app/paths';
      </table>
 
      <div class="mb-0">
-      <label for="decision" class="form-label"><strong>Evidence text</strong></label>
+      <label for="evidence" class="form-label"><strong>Evidence text</strong></label>
       <textarea class="form-control" rows="8" readonly>{r.evidence_text ?? ''}</textarea>
      </div>
     </div>
@@ -95,7 +95,7 @@ import { resolve } from '$app/paths';
 
      <form method="POST" action="?/save">
       <div class="mb-3">
-       <label for="decision" class="form-label">Reviewer</label>
+       <label for="reviewer" class="form-label">Reviewer</label>
        <input class="form-control" type="text" name="reviewer" value="internal" />
       </div>
 
@@ -112,27 +112,23 @@ import { resolve } from '$app/paths';
 
       <div class="row g-2 mb-3">
        <div class="col">
-        <label for="decision" class="form-label">Price from</label>
-        <input class="form-control" type="number" step="0.01" name="price_from" />
+        <label for="price_from" class="form-label">Price from</label>
+        <input class="form-control" type="number" step="0.01" name="price_from" value={r.price_from ?? ''} />
        </div>
        <div class="col">
-        <label for="decision" class="form-label">Price to</label>
-        <input class="form-control" type="number" step="0.01" name="price_to" />
+        <label for="price_to" class="form-label">Price to</label>
+        <input class="form-control" type="number" step="0.01" name="price_to" value={r.price_to ?? ''} />
        </div>
       </div>
 
       <div class="mb-3">
-       <label for="decision" class="form-label">Weekday only</label>
-       <select class="form-select" name="weekday_only">
-        <option value="">Unknown</option>
-        <option value="true">true</option>
-        <option value="false">false</option>
-       </select>
+       <label for="weekday_only" class="form-label">Weekday only</label>
+       <input class="form-control" type="text" name="weekday_only" value={r.weekday_only ?? ''} placeholder="e.g., Monday to Saturday" />
       </div>
 
       <div class="mb-3">
-       <label for="decision" class="form-label">Notes</label>
-       <textarea class="form-control" name="notes" rows="5"></textarea>
+       <label for="notes" class="form-label">Notes</label>
+       <textarea class="form-control" name="notes" rows="5" value={r.notes ?? ''}></textarea>
       </div>
 
       <button class="btn btn-success w-100" type="submit">Save & Next</button>

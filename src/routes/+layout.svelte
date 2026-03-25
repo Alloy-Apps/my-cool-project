@@ -14,7 +14,6 @@
     </div>
   </div>
 </nav>
-"/queue"
 <div class="container">
   {@render children()}
 </div>
